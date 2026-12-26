@@ -1,0 +1,63 @@
+@host = https://localhost:7276
+
+GET {{host}}/api/medicine
+
+###
+
+POST {{host}}/api/medicine
+Content-Type: application/json
+
+{
+  "name": "Brufen",
+  "category": "Tablet",
+  "manufacturer": "Abbott",
+  "price": 120,
+  "stock": 60,
+  "expiryDate": "2028-03-01",
+  "requiresPrescription": false
+}
+
+###
+
+PUT {{host}}/api/medicine/1
+Content-Type: application/json
+
+{
+  "name": "Panadol Extra",
+  "category": "Tablet",
+  "manufacturer": "GSK",
+  "price": 60,
+  "stock": 90,
+  "expiryDate": "2028-05-01",
+  "requiresPrescription": false
+}
+
+###
+
+DELETE {{host}}/api/medicine/2
+
+###
+
+
+###
+POST {{host}}/api/medicine
+Content-Type: application/json
+
+{
+  "category": "Brufen",
+  "name": "Tablet",
+  "manufacturer": "Abbott",
+  "price": 120,
+  "stock": 60,
+  "expiryDate": "2028-03-01",
+  "requiresPrescription": false
+}
+###
+POST {{host}}/api/medicine
+Content-Type: application/json
+{
+"name":"paracetamol",
+"price":33
+
+
+}
