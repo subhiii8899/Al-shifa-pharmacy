@@ -2,6 +2,9 @@
 using Al_shifa_pharmacy.models;
 using Microsoft.AspNetCore.SignalR;
 using System.Reflection.Metadata.Ecma335;
+using Al_shifa_pharmacy.data;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations.Schema;
 namespace Al_shifa_pharmacy.controllers;
 
 [ApiController]
@@ -10,76 +13,78 @@ namespace Al_shifa_pharmacy.controllers;
 
 public class medicinecontroller : ControllerBase
 {
-    private static List<medicine> medicines = new List<medicine>
-
-
+  private readonly AppDbContext _db;
+        public medicinecontroller(AppDbContext db)
     {
-       new medicine{Id=1,Name="Panadol",Category="Tablet",Manufacturer="GSK", Price=50, Stock=60,ExpiryDate=new DateTime(2028,4,1),Requiresprescription=false },
-       new medicine{Id=2, Name="Augmenten",Category="Tablet",Manufacturer="GSK",Price=100, Stock=20,ExpiryDate=new DateTime(2028,8,1),Requiresprescription=true}
-    };
-    private static int nextId = 3;
+        _db = db;
+    }
+
     [HttpGet]
-    public List<medicine> GetAll()
+    public async Task<ActionResult<List<medicine>>>GetAll()
     {
-        return medicines;
+        var medicine = await _db.Medicines.ToListAsync();
+        return medicine;
         
     }
 
     [HttpGet("{id}")]
-    public ActionResult<medicine> GetById(int Id)
+    public async Task<ActionResult<medicine>> GetById(int Id)
     {
-        var searchedmedicine = medicines.FirstOrDefault(m => m.Id == Id);
-
-        if (medicines == null)
+        var medicine = await _db.Medicines.FindAsync(Id);
+        if (medicine == null)
         {
             return NotFound();
         }
-        return searchedmedicine;
+           return medicine;
     }
     [HttpPost]
-    public ActionResult<medicine> Add(medicine newMedicine)
+    public async Task<ActionResult<medicine>> Add(medicine newMedicine)
     {
         if (string.IsNullOrWhiteSpace(newMedicine.Name) || (newMedicine.Price <= 0)){
             return BadRequest("name cannot be empty and price must be greater than 0");
 
 
         }
-        newMedicine.Id = nextId;
-        nextId++;
-        medicines.Add(newMedicine);
+       
+        
+        _db.Medicines.Add(newMedicine);
+        await _db.SaveChangesAsync();
         return CreatedAtAction(nameof(GetById), new { id = newMedicine.Id }, newMedicine);
     }
     [HttpPut("{id}")]
-    public ActionResult<medicine>Update (int Id,  medicine updated)
+    public async Task< ActionResult> Update (int Id,  medicine updated)
     {
-        var searchedmedicine = medicines.FirstOrDefault(m => m.Id == Id);
-        if (searchedmedicine == null)
+        var medicine = await _db.Medicines.FindAsync(Id);
+        if (medicine == null)
         {
             return NotFound("no medicine exists");
         }
-        searchedmedicine.Name = updated.Name;
-        searchedmedicine.Price = updated.Price;
-        searchedmedicine.Category = updated.Category;
-        searchedmedicine.Category = updated.Manufacturer;
-        searchedmedicine.Stock = updated.Stock;
-        searchedmedicine.Requiresprescription = updated.Requiresprescription;
-        searchedmedicine.ExpiryDate = updated.ExpiryDate;
-
+      medicine.Name = updated.Name;
+        medicine.Price = updated.Price;
+        medicine.Category = updated.Category;
+      medicine.Category = updated.Manufacturer;
+  medicine.Stock = updated.Stock;
+        medicine.Requiresprescription = updated.Requiresprescription;
+       medicine.ExpiryDate = updated.ExpiryDate;
+        await _db.SaveChangesAsync();
         return NoContent();
 
     }
     [HttpDelete("{id}")]
-    public ActionResult Delete (int Id)
+    public async Task <ActionResult> Delete (int Id)
     {
-        var searchedmedicine = medicines.FirstOrDefault(m => m.Id == Id);
+        var medicine = await _db.Medicines.FindAsync(Id);
 
-        if (searchedmedicine == null)
+        if (medicine == null)
         {
             return NotFound("no such medicine exists");
 
         }
-        medicines.Remove(searchedmedicine);
+        _db.Medicines.Remove(medicine);
+        await _db.SaveChangesAsync();
         return Ok("request executed successfuly");
+
+       
     }
     
 
