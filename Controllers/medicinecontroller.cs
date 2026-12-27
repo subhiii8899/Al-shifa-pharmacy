@@ -15,18 +15,18 @@ using Al_shifa_pharmacy.dtos;
 
 public class medicinecontroller : ControllerBase
 {
-  private readonly AppDbContext _db;
-        public medicinecontroller(AppDbContext db)
+    private readonly AppDbContext _db;
+    public medicinecontroller(AppDbContext db)
     {
         _db = db;
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<medicine>>>GetAll()
+    public async Task<ActionResult<List<medicine>>> GetAll()
     {
         var medicine = await _db.Medicines.ToListAsync();
         return medicine;
-        
+
     }
 
     [HttpGet("{id}")]
@@ -37,7 +37,7 @@ public class medicinecontroller : ControllerBase
         {
             return NotFound();
         }
-           return medicine;
+        return medicine;
     }
     [HttpPost]
     public async Task<ActionResult<medicine>> Add(Medicineinputdtos input)
@@ -60,33 +60,33 @@ public class medicinecontroller : ControllerBase
 
 
         };
-       
-        
+
+
         _db.Medicines.Add(medicine);
         await _db.SaveChangesAsync();
         return CreatedAtAction(nameof(GetById), new { id = medicine.Id }, medicine);
     }
     [HttpPut("{id}")]
-    public async Task< ActionResult> Update (int Id,  Medicineinputdtos updated)
+    public async Task<ActionResult> Update(int Id, Medicineinputdtos updated)
     {
         var medicine = await _db.Medicines.FindAsync(Id);
         if (updated.ExpiryDate <= DateOnly.FromDateTime(DateTime.Today))
         {
             return BadRequest("expiry date must be in the future");
         }
-      medicine.Name = updated.Name;
+        medicine.Name = updated.Name;
         medicine.Price = updated.Price;
         medicine.Category = updated.Category;
-      medicine.Manufacturer = updated.Manufacturer;
-  medicine.Stock = updated.Stock;
+        medicine.Manufacturer = updated.Manufacturer;
+        medicine.Stock = updated.Stock;
         medicine.Requiresprescription = updated.Requiresprescription;
-       medicine.ExpiryDate = updated.ExpiryDate;
+        medicine.ExpiryDate = updated.ExpiryDate;
         await _db.SaveChangesAsync();
         return NoContent();
 
     }
     [HttpDelete("{id}")]
-    public async Task <ActionResult> Delete (int Id)
+    public async Task<ActionResult> Delete(int Id)
     {
         var medicine = await _db.Medicines.FindAsync(Id);
 
@@ -99,9 +99,45 @@ public class medicinecontroller : ControllerBase
         await _db.SaveChangesAsync();
         return Ok("request executed successfuly");
 
-       
-    }
-    
 
     }
-    
+    [HttpGet("low-stock")]
+    public async Task<ActionResult<List<medicine>>> GetLowStock(int threshold = 10)
+    {
+        var result = await _db.Medicines
+            .Where(m => m.Stock <= threshold)
+            .OrderBy(m => m.Stock)
+            .ToListAsync();
+
+        return result;
+    }
+
+    [HttpGet("expiring-soon")]
+    public async Task<ActionResult<List<medicine>>> GetExpiringSoon(int days = 30)
+    {
+        var limit = DateOnly.FromDateTime(DateTime.Today.AddDays(days));
+
+        var result = await _db.Medicines
+            .Where(m => m.ExpiryDate <= limit)
+            .OrderBy(m => m.ExpiryDate)
+            .ToListAsync();
+
+        return result;
+    }
+
+    [HttpGet("search")]
+    public async Task<ActionResult<List<medicine>>> Search(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return BadRequest("name is required");
+        }
+
+        var result = await _db.Medicines
+            .Where(m => m.Name.Contains(name))
+            .ToListAsync();
+
+        return result;
+    }
+
+}

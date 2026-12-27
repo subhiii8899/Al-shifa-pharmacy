@@ -44,8 +44,8 @@ POST {{host}}/api/medicine
 Content-Type: application/json
 
 {
-  "category": "Brufen",
-  "name": "Tablet",
+  "category": "tablet",
+  "name": "mark10",
   "manufacturer": "Abbott",
   "price": 120,
   "stock": 60,
@@ -57,7 +57,21 @@ POST {{host}}/api/medicine
 Content-Type: application/json
 {
 "name":"paracetamol",
-"price":33
+"price":33,
+"expiryDate":"2029-01-01"
+
+
+}
+###
+POST {{host}}/api/medicine
+Content-Type: application/json
+{
+   "name":"loladol",
+    "price":80,
+    "expiryDate":"2028-04-01",
+    "manufacturer":"GSK",
+    "stock":30,
+    "category":"tablet"
 
 
 }

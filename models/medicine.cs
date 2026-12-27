@@ -10,7 +10,7 @@ namespace Al_shifa_pharmacy.models
         public string Manufacturer { get; set; } = "";
          public decimal Price { get; set; }
         public  int Stock { get; set; }
-        public DateTime ExpiryDate { get; set; }
+        public DateOnly ExpiryDate { get; set; }
         public bool Requiresprescription { get; set; } 
     }
 }
