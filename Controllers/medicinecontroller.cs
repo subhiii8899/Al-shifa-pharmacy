@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;
 namespace Al_shifa_pharmacy.controllers;
 
+using Al_shifa_pharmacy.dtos;
+
 [ApiController]
 [Route("Api/[controller]")]
 
@@ -38,31 +40,44 @@ public class medicinecontroller : ControllerBase
            return medicine;
     }
     [HttpPost]
-    public async Task<ActionResult<medicine>> Add(medicine newMedicine)
+    public async Task<ActionResult<medicine>> Add(Medicineinputdtos input)
     {
-        if (string.IsNullOrWhiteSpace(newMedicine.Name) || (newMedicine.Price <= 0)){
-            return BadRequest("name cannot be empty and price must be greater than 0");
-
-
+        if (input.ExpiryDate <= DateOnly.FromDateTime(DateTime.Today))
+        {
+            return BadRequest("expiry date must be in the future");
         }
+
+        var medicine = new medicine
+        {
+            Name = input.Name,
+            Price = input.Price,
+            Stock = input.Stock,
+            Category = input.Category,
+            Manufacturer = input.Manufacturer,
+            Requiresprescription = input.Requiresprescription,
+            ExpiryDate = input.ExpiryDate
+
+
+
+        };
        
         
-        _db.Medicines.Add(newMedicine);
+        _db.Medicines.Add(medicine);
         await _db.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetById), new { id = newMedicine.Id }, newMedicine);
+        return CreatedAtAction(nameof(GetById), new { id = medicine.Id }, medicine);
     }
     [HttpPut("{id}")]
-    public async Task< ActionResult> Update (int Id,  medicine updated)
+    public async Task< ActionResult> Update (int Id,  Medicineinputdtos updated)
     {
         var medicine = await _db.Medicines.FindAsync(Id);
-        if (medicine == null)
+        if (updated.ExpiryDate <= DateOnly.FromDateTime(DateTime.Today))
         {
-            return NotFound("no medicine exists");
+            return BadRequest("expiry date must be in the future");
         }
       medicine.Name = updated.Name;
         medicine.Price = updated.Price;
         medicine.Category = updated.Category;
-      medicine.Category = updated.Manufacturer;
+      medicine.Manufacturer = updated.Manufacturer;
   medicine.Stock = updated.Stock;
         medicine.Requiresprescription = updated.Requiresprescription;
        medicine.ExpiryDate = updated.ExpiryDate;
