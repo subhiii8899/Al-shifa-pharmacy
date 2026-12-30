@@ -20,42 +20,55 @@ public class medicinecontroller : ControllerBase
     {
         _db = db;
     }
-
-    [HttpGet]
-    public async Task<ActionResult<List<medicine>>> GetAll()
+    private IQueryable<MedicineResponseDto> MedicineQuery()
     {
-        var medicine = await _db.Medicines.ToListAsync();
-        return medicine;
+        return _db.Medicines.Select(m => new MedicineResponseDto
+        {
+            Id = m.Id,
+            Name = m.Name,
+            Category = m.Category,
+            Manufacturer = m.Manufacturer,
+            Price = m.Price,
+            RequiresPrescription = m.RequiresPrescription,
+            TotalStock = m.Batches.Sum(b => b.Quantity),
+            NearestExpiry = m.Batches
+                .Where(b => b.Quantity > 0)
+                .Min(b => (DateOnly?)b.ExpiryDate)
+        });
+    }
+    [HttpGet]
+    public async Task<ActionResult<List<MedicineResponseDto>>> GetAll()
+    {
+        return await MedicineQuery().ToListAsync();
 
     }
 
     [HttpGet("{id}")]
-    public async Task<ActionResult<medicine>> GetById(int Id)
+    public async Task<ActionResult<MedicineResponseDto>> GetById(int id)
     {
-        var medicine = await _db.Medicines.FindAsync(Id);
+        var medicine = await MedicineQuery().FirstOrDefaultAsync(m => m.Id == id);
+
         if (medicine == null)
         {
             return NotFound();
         }
+
         return medicine;
     }
     [HttpPost]
     public async Task<ActionResult<medicine>> Add(Medicineinputdtos input)
     {
-        if (input.ExpiryDate <= DateOnly.FromDateTime(DateTime.Today))
-        {
-            return BadRequest("expiry date must be in the future");
-        }
+        
 
         var medicine = new medicine
         {
             Name = input.Name,
             Price = input.Price,
-            Stock = input.Stock,
+          
             Category = input.Category,
             Manufacturer = input.Manufacturer,
-            Requiresprescription = input.Requiresprescription,
-            ExpiryDate = input.ExpiryDate
+          
+          
 
 
 
@@ -70,17 +83,13 @@ public class medicinecontroller : ControllerBase
     public async Task<ActionResult> Update(int Id, Medicineinputdtos updated)
     {
         var medicine = await _db.Medicines.FindAsync(Id);
-        if (updated.ExpiryDate <= DateOnly.FromDateTime(DateTime.Today))
-        {
-            return BadRequest("expiry date must be in the future");
-        }
+
         medicine.Name = updated.Name;
         medicine.Price = updated.Price;
         medicine.Category = updated.Category;
         medicine.Manufacturer = updated.Manufacturer;
-        medicine.Stock = updated.Stock;
-        medicine.Requiresprescription = updated.Requiresprescription;
-        medicine.ExpiryDate = updated.ExpiryDate;
+
+     
         await _db.SaveChangesAsync();
         return NoContent();
 
@@ -102,42 +111,47 @@ public class medicinecontroller : ControllerBase
 
     }
     [HttpGet("low-stock")]
-    public async Task<ActionResult<List<medicine>>> GetLowStock(int threshold = 10)
+    public async Task<ActionResult<List<MedicineResponseDto>>> GetLowStock(int threshold = 10)
     {
-        var result = await _db.Medicines
-            .Where(m => m.Stock <= threshold)
-            .OrderBy(m => m.Stock)
+        return await MedicineQuery()
+            .Where(m => m.TotalStock <= threshold)
+            .OrderBy(m => m.TotalStock)
             .ToListAsync();
-
-        return result;
     }
 
+
+
+
     [HttpGet("expiring-soon")]
-    public async Task<ActionResult<List<medicine>>> GetExpiringSoon(int days = 30)
+    public async Task<ActionResult<List<BatchAlertDto>>> GetExpiringSoon(int days = 30)
     {
         var limit = DateOnly.FromDateTime(DateTime.Today.AddDays(days));
 
-        var result = await _db.Medicines
-            .Where(m => m.ExpiryDate <= limit)
-            .OrderBy(m => m.ExpiryDate)
+        return await _db.Batches
+            .Where(b => b.Quantity > 0 && b.ExpiryDate <= limit)
+            .OrderBy(b => b.ExpiryDate)
+            .Select(b => new BatchAlertDto
+            {
+                MedicineName = b.Medicine!.Name,
+                BatchNumber = b.Batchnumber,
+                Quantity = b.Quantity,
+                ExpiryDate = b.ExpiryDate
+            })
             .ToListAsync();
-
-        return result;
     }
 
+
+
     [HttpGet("search")]
-    public async Task<ActionResult<List<medicine>>> Search(string name)
+    public async Task<ActionResult<List<MedicineResponseDto>>> Search(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
             return BadRequest("name is required");
         }
 
-        var result = await _db.Medicines
+        return await MedicineQuery()
             .Where(m => m.Name.Contains(name))
             .ToListAsync();
-
-        return result;
     }
-
 }

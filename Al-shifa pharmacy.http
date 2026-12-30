@@ -75,3 +75,70 @@ Content-Type: application/json
 
 
 }
+GET{{host}}/api/medicine/low-stock
+
+###
+
+GET {{host}}/api/medicine/low-stock?threshold=50
+
+###
+
+GET {{host}}/api/medicine/expiring-soon
+
+###
+
+GET {{host}}/api/medicine/expiring-soon?days=600
+
+###
+
+GET {{host}}/api/medicine/search?name=pan
+
+
+###
+POST {{host}}/api/medicine/1/batches
+Content-Type: application/json
+
+{
+  "batchNumber": "B-2027-001",
+  "quantity": 50,
+  "expiryDate": "2027-09-01",
+  "purchasedPrice": 40
+}
+
+###
+
+POST {{host}}/api/medicine/1/batches
+Content-Type: application/json
+
+{
+  "batchNumber": "B-2028-002",
+  "quantity": 100,
+  "expiryDate": "2028-05-01",
+  "purchasedPrice": 78
+}
+
+###
+
+GET {{host}}/api/medicine/1/batches
+
+
+###
+POST {{host}}/api/medicine/11/batches
+content-type:application/json
+{
+"Quantity":66,
+"ExpiryDate":"2029-01-01",
+"PurchasedPrice": 7000,
+"Batchnumber":"B-2029-002"
+
+}
+###
+POST {{host}}/api/medicine/12/batches
+content-type:application/json
+{
+"Quantity":140,
+"ExpiryDate":"2030-02-01",
+"PurchasedPrice": 11300,
+"Batchnumber":"B-2029-002"
+
+}

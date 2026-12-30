@@ -12,4 +12,5 @@ public class AppDbContext : DbContext
 
 
     public DbSet<medicine> Medicines { get; set; }
+    public DbSet<Batch> Batches { get; set; }
 }
