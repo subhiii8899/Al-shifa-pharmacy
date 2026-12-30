@@ -142,3 +142,54 @@ content-type:application/json
 "Batchnumber":"B-2029-002"
 
 }
+###
+
+ POST {{host}}/api/suppliers
+Content-Type: application/json
+
+{ "name": "Alpha Distributors", "phone": "03001234567", "address": "Multan" }
+
+###
+
+POST {{host}}/api/purchases
+Content-Type: application/json
+
+{
+  "supplierId": 1,
+  "items": [
+    { "medicineId": 1, "batchNumber": "P-001", "quantity": 50, "expiryDate": "2027-09-01", "unitCost": 40 },
+    { "medicineId": 1, "batchNumber": "P-002", "quantity": 100, "expiryDate": "2028-05-01", "unitCost": 42 }
+  ]
+}
+
+###
+
+GET {{host}}/api/medicine/1
+
+###
+
+POST {{host}}/api/sales
+Content-Type: application/json
+
+{
+  "prescriptionVerified": false,
+  "items": [ { "medicineId": 1, "quantity": 70 } ]
+}
+
+###
+
+GET {{host}}/api/sales/1
+
+###
+
+GET {{host}}/api/sales/today
+
+###
+
+POST {{host}}/api/sales
+Content-Type: application/json
+
+{
+  "prescriptionVerified": false,
+  "items": [ { "medicineId": 1, "quantity": 10 } ]
+}

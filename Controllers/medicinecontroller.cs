@@ -22,6 +22,7 @@ public class medicinecontroller : ControllerBase
     }
     private IQueryable<MedicineResponseDto> MedicineQuery()
     {
+        var today = DateOnly.FromDateTime(DateTime.Today);
         return _db.Medicines.Select(m => new MedicineResponseDto
         {
             Id = m.Id,
@@ -30,10 +31,10 @@ public class medicinecontroller : ControllerBase
             Manufacturer = m.Manufacturer,
             Price = m.Price,
             RequiresPrescription = m.RequiresPrescription,
-            TotalStock = m.Batches.Sum(b => b.Quantity),
+            TotalStock = m.Batches.Where(b => b.ExpiryDate > today).Sum(b => b.Quantity),
             NearestExpiry = m.Batches
-                .Where(b => b.Quantity > 0)
-                .Min(b => (DateOnly?)b.ExpiryDate)
+            .Where(b => b.Quantity > 0 && b.ExpiryDate > today)
+            .Min(b => (DateOnly?)b.ExpiryDate)
         });
     }
     [HttpGet]
@@ -98,7 +99,11 @@ public class medicinecontroller : ControllerBase
     public async Task<ActionResult> Delete(int Id)
     {
         var medicine = await _db.Medicines.FindAsync(Id);
-
+        if (await _db.Salesitems.AnyAsync(s => s.MedicineId == Id) ||
+    await _db.PurchaseItems.AnyAsync(p => p.MedicineId == Id))
+        {
+            return Conflict("medicine has sales or purchase history and cannot be deleted");
+        }
         if (medicine == null)
         {
             return NotFound("no such medicine exists");
