@@ -1,6 +1,7 @@
 ﻿using Al_shifa_pharmacy.models;
 using System.Net;
 using static System.Net.Mime.MediaTypeNames;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Al_shifa_pharmacy.Controllers;
 using Al_shifa_pharmacy.data;
@@ -10,6 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 [ApiController]
+[Authorize]
+
 [Route("api/medicine/{medicineid}/Batches")]
 public class BatchController : ControllerBase
     {
@@ -38,6 +41,7 @@ public class BatchController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<Batch>> AddBatch(int medicineId, BatchInputdtos input)
     {
         if (input.ExpiryDate <= DateOnly.FromDateTime(DateTime.Today))

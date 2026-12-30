@@ -7,9 +7,11 @@ using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations.Schema;
 namespace Al_shifa_pharmacy.controllers;
 
+using Microsoft.AspNetCore.Authorization;
 using Al_shifa_pharmacy.dtos;
 
 [ApiController]
+[Authorize]
 [Route("Api/[controller]")]
 
 
@@ -57,6 +59,7 @@ public class medicinecontroller : ControllerBase
         return medicine;
     }
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<medicine>> Add(Medicineinputdtos input)
     {
         
@@ -81,6 +84,7 @@ public class medicinecontroller : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = medicine.Id }, medicine);
     }
     [HttpPut("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult> Update(int Id, Medicineinputdtos updated)
     {
         var medicine = await _db.Medicines.FindAsync(Id);
@@ -96,6 +100,7 @@ public class medicinecontroller : ControllerBase
 
     }
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult> Delete(int Id)
     {
         var medicine = await _db.Medicines.FindAsync(Id);

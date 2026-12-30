@@ -3,10 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using Al_shifa_pharmacy.data;
 using Al_shifa_pharmacy.dtos;
 using Al_shifa_pharmacy.models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Al_shifa_pharmacy.controllers;
 
 [ApiController]
+[Authorize(Roles = "Admin")]
 [Route("api/[controller]")]
 public class PurchasesController : ControllerBase
 {

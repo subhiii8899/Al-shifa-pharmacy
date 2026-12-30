@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<Sale> Sales { get; set; }
     public DbSet<Supplier> Suppliers { get; set; }
     public DbSet<SaleItem> Salesitems { get; set; }
+    public DbSet<User> Users { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,6 +33,11 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Purchase>().HasOne(p => p.Supplier).WithMany()
             .HasForeignKey(p => p.SupplierId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<User>().Property(u => u.Username).HasMaxLength(50);
+        modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
+
+
     }
+
 
 }
